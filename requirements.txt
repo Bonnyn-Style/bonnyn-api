@@ -45,5 +45,4 @@ python-dotenv
 slowapi
 Pillow
 pytz
-pandas
-openpyxl
+psycopg[binary]
