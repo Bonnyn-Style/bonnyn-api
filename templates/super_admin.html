@@ -124,9 +124,7 @@
             </div>
         </div>
 
-        <!-- ======================================================== -->
         <!-- MÓDULO DE CONTROL DE ACTUALIZACIONES & DESPLIEGUE GLOBAL -->
-        <!-- ======================================================== -->
         <div class="glass-card rounded-3xl p-6 space-y-5 shadow-xl border border-sky-500/20">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-4">
                 <div>
@@ -167,9 +165,7 @@
             </div>
         </div>
 
-        <!-- ======================================================== -->
-        <!-- MÓDULO CONTABLE ESTRICTO, CALENDARIO E IMPUESTOS         -->
-        <!-- ======================================================== -->
+        <!-- MÓDULO CONTABLE ESTRICTO, CALENDARIO E IMPUESTOS -->
         <div class="glass-card rounded-3xl p-6 space-y-5 shadow-xl border border-pink-500/20">
             <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 border-b border-slate-800 pb-4">
                 <div>
@@ -179,7 +175,6 @@
                     <p class="text-xs text-slate-400">Filtra por períodos o rangos personalizados, calcula impuestos y exporta en CSV o PDF con sumas automáticas.</p>
                 </div>
 
-                <!-- SELECTOR DE PERÍODOS RÁPIDOS Y BOTONES DE EXPORTACIÓN -->
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                     <select id="filtro-periodo-contable" onchange="cambiarPeriodoContable()" class="p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white font-bold outline-none focus:border-pink-500">
                         <option value="hoy">📅 Hoy</option>
@@ -198,7 +193,6 @@
                 </div>
             </div>
 
-            <!-- CONTENEDOR DE RANGO DE FECHAS PERSONALIZADO -->
             <div id="bloque-rango-fechas" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-950/60 p-4 rounded-2xl border border-slate-800 text-xs">
                 <div>
                     <label class="block font-bold text-slate-400 mb-1">Fecha Desde:</label>
@@ -215,7 +209,6 @@
                 </div>
             </div>
 
-            <!-- RESUMEN FINANCIERO DEL FILTRO SELECCIONADO -->
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
                 <div class="bg-slate-950/80 p-4 rounded-2xl border border-slate-800 space-y-1">
                     <p class="text-slate-400 font-bold uppercase text-[10px]">Ingreso Bruto Total</p>
@@ -239,7 +232,6 @@
                 </div>
             </div>
 
-            <!-- TABLA DETALLADA DE TRANSACCIONES AUDITADAS -->
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
                     <thead class="bg-slate-950/90 text-slate-400 uppercase font-bold text-[10px] tracking-wider border-b border-slate-800">
@@ -257,7 +249,6 @@
                     <tbody id="tabla-contabilidad-detallada" class="divide-y divide-slate-800/60">
                         <tr><td colspan="8" class="p-4 text-center text-slate-500">Cargando transacciones...</td></tr>
                     </tbody>
-                    <!-- FILA DE SUMAS AUTOMÁTICAS AL FINAL -->
                     <tfoot id="tabla-contabilidad-footer" class="bg-slate-950 font-black text-white border-t-2 border-slate-700">
                         <tr>
                             <td colspan="6" class="p-3 text-right uppercase text-[11px] text-pink-400">Suma Total del Período:</td>
@@ -317,13 +308,14 @@
                             <th class="p-3">Negocio / Enlace</th>
                             <th class="p-3">Contacto Directo</th>
                             <th class="p-3">Plan / Licencia Vencimiento</th>
+                            <th class="p-3">Balances Financieros</th>
                             <th class="p-3">Métricas de Citas</th>
                             <th class="p-3">Estado</th>
                             <th class="p-3 text-right">Acciones Ejecutivas</th>
                         </tr>
                     </thead>
                     <tbody id="tabla-socios" class="divide-y divide-slate-800/60">
-                        <tr><td colspan="6" class="p-4 text-center text-slate-500">No hay socios registrados.</td></tr>
+                        <tr><td colspan="7" class="p-4 text-center text-slate-500">No hay socios registrados.</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -359,11 +351,11 @@
         </div>
     </div>
 
-    <!-- MODAL EDITAR PLAN Y VENCIMIENTO DE SOCIO -->
+    <!-- MODAL EDITAR PLAN, VENCIMIENTO Y BALANCES DE SOCIO -->
     <div id="modal-editar-socio" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
         <div class="bg-slate-900 border border-slate-800 p-6 rounded-3xl w-full max-w-md space-y-4 shadow-2xl">
             <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-                <h3 class="font-black text-white text-sm"><i class="fa-solid fa-user-gear text-pink-500"></i> Administrar Licencia de Socio</h3>
+                <h3 class="font-black text-white text-sm"><i class="fa-solid fa-user-gear text-pink-500"></i> Administrar Licencia y Balances</h3>
                 <button onclick="cerrarModalEditarSocio()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <form onsubmit="guardarCambiosSocioMaster(event)" class="space-y-3 text-xs">
@@ -384,15 +376,23 @@
                     <label class="block text-slate-400 font-bold mb-1">Nueva Fecha de Vencimiento</label>
                     <input type="date" id="edit-socio-vencimiento" required class="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white outline-none focus:border-pink-500 font-bold">
                 </div>
-                <button type="submit" class="w-full bg-pink-600 hover:bg-pink-500 text-white font-bold p-3 rounded-xl uppercase transition shadow-lg">Guardar Cambios de Licencia</button>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-emerald-400 font-bold mb-1">Saldo a Favor ($)</label>
+                        <input type="number" step="0.01" id="edit-saldo-favor" class="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white outline-none focus:border-emerald-500 font-bold" placeholder="0.00">
+                    </div>
+                    <div>
+                        <label class="block text-rose-400 font-bold mb-1">Saldo Pendiente ($)</label>
+                        <input type="number" step="0.01" id="edit-saldo-pendiente" class="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-xl text-white outline-none focus:border-rose-500 font-bold" placeholder="0.00">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-pink-600 hover:bg-pink-500 text-white font-bold p-3 rounded-xl uppercase transition shadow-lg">Guardar Cambios de Socio</button>
             </form>
         </div>
     </div>
 
     <script>
-        // ========================================================
         // INTERCEPTOR GLOBAL DE EXPIRACIÓN DE TOKEN (401)
-        // ========================================================
         const originalFetch = window.fetch;
         window.fetch = async function(...args) {
             let response = await originalFetch(...args);
@@ -410,12 +410,10 @@
 
         let pagosGlobal = [];
         let sociosGlobal = [];
-        let tasaBcvGlobal = 889.26; // Tasa de respaldo por defecto
+        let tasaBcvGlobal = 889.26;
 
-        // FUNCIÓN AUXILIAR DE FORMATEO DE FECHA Y HORA ESTÁNDAR LATAM (DD/MM/AAAA hh:mm AM/PM)
         function formatearFechaHoraLatam(fechaStr) {
             if (!fechaStr) return '-';
-            // Si viene con formato ISO o YYYY-MM-DD HH:mm:ss
             let limpiar = fechaStr.replace('T', ' ');
             let partes = limpiar.split(' ');
             let fechaPartes = partes[0].split('-');
@@ -433,7 +431,7 @@
                         let m = horaPartes[1];
                         let ampm = h >= 12 ? 'PM' : 'AM';
                         h = h % 12;
-                        h = h ? h : 12; // La hora 0 es 12
+                        h = h ? h : 12;
                         let horaStr = `${String(h).padStart(2, '0')}:${m} ${ampm}`;
                         return `${fechaFormateada} ${horaStr}`;
                     }
@@ -443,17 +441,14 @@
             return fechaStr;
         }
 
-        // VERIFICAR SESIÓN REAL CON EL BACKEND AL CARGAR
         async function verificarAutenticacionPrevia() {
             try {
                 let res = await fetch('/api/super-admin/metricas');
                 if (res.ok) {
-                    // Si el token es válido, ocultamos el modal de login y cargamos el panel
                     document.getElementById('modal-login-master').classList.add('hidden');
                     document.getElementById('panel-principal-master').classList.remove('hidden');
                     cargarTodoSuperAdmin();
                 } else {
-                    // Si no hay sesión válida (401 o 403), mostramos el login
                     document.getElementById('modal-login-master').classList.remove('hidden');
                     document.getElementById('panel-principal-master').classList.add('hidden');
                 }
@@ -462,14 +457,10 @@
             }
         }
 
-        // CERRAR SESIÓN REAL MEDIANTE BACKEND
         function cerrarSesionMaster() {
             window.location.href = "/super-admin/logout";
         }
 
-        // ========================================================
-        // FUNCIÓN DE DESCARGA DIRECTA DE LA BASE DE DATOS
-        // ========================================================
         function descargarRespaldoDirecto() {
             window.location.href = "/api/super-admin/descargar-respaldo-db";
         }
@@ -529,16 +520,12 @@
                 let resHistorial = await fetch('/api/super-admin/todos-los-pagos');
                 pagosGlobal = await resHistorial.json();
                 
-                // Inicializar contabilidad avanzada
                 aplicarFiltroContable();
                 renderizarHistorialPagos(pagosGlobal);
 
             } catch(e) { console.error("Error al cargar métricas:", e); }
         }
 
-        // ========================================================
-        // LÓGICA DE CONTROL DE VERSIONES & ACTUALIZACIÓN
-        // ========================================================
         async function dispararBroadcastActualizacion() {
             if (confirm("¿Estás seguro de enviar una señal de actualización a todos los salones activos? Esto limpiará cachés remotas.")) {
                 try {
@@ -601,9 +588,6 @@
             } catch(e) { alert("Error al actualizar versión."); }
         }
 
-        // ========================================================
-        // LÓGICA DE CONTABILIDAD ESTRICTA, FILTROS Y SUMAS
-        // ========================================================
         function cambiarPeriodoContable() {
             let val = document.getElementById('filtro-periodo-contable').value;
             let bloqueRango = document.getElementById('bloque-rango-fechas');
@@ -757,7 +741,7 @@
             const tbodySocios = document.getElementById('tabla-socios');
             tbodySocios.innerHTML = '';
             if (socios.length === 0) {
-                tbodySocios.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500">No hay socios registrados.</td></tr>`;
+                tbodySocios.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-500">No hay socios registrados.</td></tr>`;
                 return;
             }
             socios.forEach(s => {
@@ -768,7 +752,6 @@
                     ? `<button onclick="cambiarEstadoSocio(${s.id}, 'baneado')" class="px-2.5 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-bold rounded-lg border border-rose-500/20 transition">Suspender</button>`
                     : `<button onclick="cambiarEstadoSocio(${s.id}, 'activo')" class="px-2.5 py-1 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-bold rounded-lg border border-emerald-500/20 transition">Activar</button>`;
 
-                // Formatear fecha de vencimiento de licencia a formato estricto DD/MM/AAAA
                 let vencimientoFormateado = s.fecha_vencimiento;
                 if (s.fecha_vencimiento && s.fecha_vencimiento.includes('-')) {
                     let partesV = s.fecha_vencimiento.split(' ')[0].split('-');
@@ -776,6 +759,9 @@
                         vencimientoFormateado = `${partesV[2]}/${partesV[1]}/${partesV[0]}`;
                     }
                 }
+
+                let saldoFavor = s.saldo_favor_suscripcion || 0;
+                let saldoPendiente = s.saldo_pendiente_suscripcion || 0;
 
                 let tr = document.createElement('tr');
                 tr.className = "hover:bg-slate-900/60 transition";
@@ -792,13 +778,17 @@
                         <span class="px-2 py-0.5 rounded-md font-bold uppercase text-[10px] border ${badgePlan}">${s.plan}</span>
                         <p class="text-[10px] text-slate-400 mt-1">Vence: ${vencimientoFormateado}</p>
                     </td>
+                    <td class="p-3">
+                        <p class="text-emerald-400 font-bold">🟢 Favor: $${saldoFavor.toFixed(2)}</p>
+                        <p class="text-rose-400 font-bold">🔴 Pend: $${saldoPendiente.toFixed(2)}</p>
+                    </td>
                     <td class="p-3 text-slate-300">
                         <p>Total: <strong>${s.citas_total}</strong></p>
                         <p class="text-[10px] text-emerald-400">Completadas: ${s.citas_completadas} | Activas: ${s.citas_activas}</p>
                     </td>
                     <td class="p-3"><span class="px-2 py-0.5 rounded-md font-bold uppercase text-[10px] border ${badgeEstado}">${s.estado}</span></td>
                     <td class="p-3 text-right space-x-1">
-                        <button onclick="abrirModalEditarSocio(${s.id}, '${s.nombre_negocio}', '${s.plan}', '${s.fecha_vencimiento}')" class="px-2.5 py-1 bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 font-bold rounded-lg border border-sky-500/20 transition">Editar Licencia</button>
+                        <button onclick="abrirModalEditarSocio(${s.id}, '${s.nombre_negocio}', '${s.plan}', '${s.fecha_vencimiento}', ${saldoFavor}, ${saldoPendiente})" class="px-2.5 py-1 bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 font-bold rounded-lg border border-sky-500/20 transition">Editar Licencia</button>
                         ${btnAccionEstado}
                     </td>
                 `;
@@ -858,11 +848,13 @@
             if (res.ok) { alert(`Socio actualizado a ${estado}`); cargarTodoSuperAdmin(); }
         }
 
-        function abrirModalEditarSocio(id, nombre, plan, vencimiento) {
+        function abrirModalEditarSocio(id, nombre, plan, vencimiento, saldoFavor, saldoPendiente) {
             document.getElementById('edit-socio-id').value = id;
             document.getElementById('edit-socio-nombre').value = nombre;
             document.getElementById('edit-socio-plan').value = plan;
             document.getElementById('edit-socio-vencimiento').value = vencimiento;
+            document.getElementById('edit-saldo-favor').value = saldoFavor;
+            document.getElementById('edit-saldo-pendiente').value = saldoPendiente;
             document.getElementById('modal-editar-socio').classList.remove('hidden');
         }
 
@@ -875,7 +867,9 @@
             let id = document.getElementById('edit-socio-id').value;
             let datos = {
                 plan: document.getElementById('edit-socio-plan').value,
-                fecha_vencimiento: document.getElementById('edit-socio-vencimiento').value
+                fecha_vencimiento: document.getElementById('edit-socio-vencimiento').value,
+                saldo_favor_suscripcion: parseFloat(document.getElementById('edit-saldo-favor').value) || 0.0,
+                saldo_pendiente_suscripcion: parseFloat(document.getElementById('edit-saldo-pendiente').value) || 0.0
             };
             try {
                 let res = await fetch(`/api/super-admin/socios/${id}/plan`, {
@@ -884,7 +878,7 @@
                     body: JSON.stringify(datos)
                 });
                 if (res.ok) {
-                    alert("¡Licencia y vencimiento actualizados con éxito!");
+                    alert("¡Licencia, vencimiento y balances actualizados con éxito!");
                     cerrarModalEditarSocio();
                     cargarTodoSuperAdmin();
                 } else {

@@ -38,21 +38,70 @@
             <p class="text-xs text-slate-500 font-medium">Comienza gratis con tu plan inicial y expande tus reservas</p>
         </div>
 
+        <div id="aviso-sesion-activa" class="hidden p-4 bg-amber-50 border border-amber-300 rounded-2xl text-left space-y-3">
+            <p class="text-xs font-bold text-amber-900">
+                ⚠️ Ya tienes una sesión de socio iniciada en este navegador.
+            </p>
+            <p class="text-[11px] text-amber-800">
+                Para evitar que las cuentas se mezclen o se pisen entre pestañas, ve a tu panel actual o cierra la sesión antes de crear otra cuenta.
+            </p>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="window.location.replace('/admin')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl text-[11px] transition">
+                    Ir a mi sesión actual (/admin)
+                </button>
+                <button type="button" id="btn-cerrar-sesion-registro" onclick="cerrarSesionParaRegistro()" class="px-3 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl text-[11px] transition">
+                    Cerrar sesión actual para registrar otra cuenta
+                </button>
+            </div>
+        </div>
+
         <form onsubmit="registrarNegocio(event)" class="space-y-4 text-xs text-left">
             
-            <div class="space-y-1">
-                <label class="block font-bold text-slate-700">Nombre del Salón o Estudio *</label>
-                <input type="text" id="input-nombre" required placeholder="Ej: Studio Maria Nails" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-800 outline-none focus:border-pink-500">
+            <!-- DATOS DEL RESPONSABLE / DUEÑO -->
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                <p class="font-black text-slate-800 text-xs uppercase tracking-wider">1. Datos del Responsable o Titular</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label class="block font-bold text-slate-700">Nombre del Responsable *</label>
+                        <input type="text" id="input-nombre-responsable" required placeholder="Ej: María" class="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:border-pink-500">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block font-bold text-slate-700">Apellido del Responsable *</label>
+                        <input type="text" id="input-apellido-responsable" required placeholder="Ej: González" class="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:border-pink-500">
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label class="block font-bold text-slate-700">Cédula o RIF del Responsable / Negocio *</label>
+                    <input type="text" id="input-doc-responsable" required placeholder="Ej: V-18456789 o J-412345678" oninput="sincronizarDocPagoMovilSiVacio(this.value)" class="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold text-slate-800 outline-none focus:border-pink-500">
+                </div>
             </div>
 
-            <div class="space-y-1">
-                <label class="block font-bold text-slate-700">Tu Link Personal (Slug) *</label>
-                <input type="text" id="input-slug" required placeholder="ej: studio-maria" oninput="this.value = this.value.toLowerCase().replace(/[^a-z0-9-]/g, '')" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-800 outline-none focus:border-pink-500">
-                <p class="text-[10px] text-slate-400">Sin espacios ni símbolos (ej: studio-maria)</p>
+            <!-- IDENTIDAD DEL NEGOCIO Y ESPECIALISTA INICIAL -->
+            <div class="space-y-3">
+                <div class="space-y-1">
+                    <label class="block font-bold text-slate-700">Nombre del Salón, Clínica o Estudio *</label>
+                    <input type="text" id="input-nombre" required placeholder="Ej: Studio Maria Nails" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-800 outline-none focus:border-pink-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label class="block font-bold text-slate-700">Tu Link Personal (Slug) *</label>
+                        <input type="text" id="input-slug" required placeholder="ej: studio-maria" oninput="this.value = this.value.toLowerCase().replace(/[^a-z0-9-]/g, '')" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-800 outline-none focus:border-pink-500">
+                        <p class="text-[10px] text-slate-400">Sin espacios ni símbolos (ej: studio-maria)</p>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="block font-bold text-slate-700">Especialidad del Especialista Inicial (1–28) *</label>
+                        <select id="select-especialidad-inicial" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-800 outline-none focus:border-pink-500">
+                            <option value="" disabled selected>Selecciona categoría (#1 - #28)...</option>
+                        </select>
+                        <p class="text-[10px] text-slate-400">Se asignará a tu perfil inicial de especialista</p>
+                    </div>
+                </div>
             </div>
 
-            <!-- SELECTOR DE PAÍS Y MONEDA ACTUALIZADO -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-pink-50/50 p-4 rounded-2xl border border-pink-100">
+            <!-- SELECTOR DE PAÍS, MONEDA Y ZONA HORARIA -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-pink-50/50 p-4 rounded-2xl border border-pink-100">
                 <div class="space-y-1">
                     <label class="block font-bold text-pink-900">País de Operación *</label>
                     <select id="select-pais" onchange="cambiarConfiguracionPais()" class="w-full p-2.5 bg-white border border-pink-200 rounded-xl font-bold text-slate-800 outline-none">
@@ -64,7 +113,7 @@
                         <option value="EC">🇪🇨 Ecuador</option>
                         <option value="PA">🇵🇦 Panamá</option>
                         <option value="MX">🇲🇽 México</option>
-                        <option value="US">🇺🇸 Estados Unidos / Internacional</option>
+                        <option value="US">🇺🇸 Estados Unidos / Intl</option>
                     </select>
                 </div>
                 <div class="space-y-1">
@@ -78,21 +127,97 @@
                         <option value="MXN">MXN ($)</option>
                     </select>
                 </div>
+                <div class="space-y-1">
+                    <label class="block font-bold text-pink-900">Zona Horaria *</label>
+                    <select id="select-timezone" class="w-full p-2.5 bg-white border border-pink-200 rounded-xl font-bold text-slate-800 outline-none">
+                        <option value="America/Caracas" selected>Caracas (GMT-4)</option>
+                        <option value="America/Bogota">Bogotá (GMT-5)</option>
+                        <option value="America/Lima">Lima (GMT-5)</option>
+                        <option value="America/Guayaquil">Guayaquil (GMT-5)</option>
+                        <option value="America/Panama">Panamá (GMT-5)</option>
+                        <option value="America/Mexico_City">CDMX (GMT-6)</option>
+                        <option value="America/Santiago">Santiago (GMT-4/-3)</option>
+                        <option value="America/Argentina/Buenos_Aires">Buenos Aires (GMT-3)</option>
+                        <option value="America/New_York">New York (GMT-5/-4)</option>
+                    </select>
+                </div>
             </div>
 
+            <!-- CORREO Y CONTRASEÑA SEGURA (> 8 CARACTERES) -->
             <div class="space-y-1">
                 <label class="block font-bold text-slate-700">Correo Electrónico (Para Login) *</label>
                 <input type="email" id="input-correo" required placeholder="tu.correo@email.com" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-800 outline-none focus:border-pink-500">
             </div>
 
-            <div class="space-y-1">
-                <label class="block font-bold text-slate-700">Contraseña Segura *</label>
-                <input type="password" id="input-password" required minlength="6" placeholder="••••••••" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-800 outline-none focus:border-pink-500">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1">
+                    <label class="block font-bold text-slate-700">Contraseña Segura (Mín. 9 caracteres) *</label>
+                    <div class="relative">
+                        <input type="password" id="input-password" required minlength="9" placeholder="Mínimo 9 caracteres" oninput="evaluarSeguridadPassword()" class="w-full p-3 pr-10 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-800 outline-none focus:border-pink-500">
+                        <button type="button" onclick="alternarVisibilidadPassword('input-password', this)" aria-label="Mostrar contraseña" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label class="block font-bold text-slate-700">Confirmar Contraseña *</label>
+                    <div class="relative">
+                        <input type="password" id="input-password-confirm" required minlength="9" placeholder="Repite tu contraseña" oninput="evaluarSeguridadPassword()" class="w-full p-3 pr-10 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-800 outline-none focus:border-pink-500">
+                        <button type="button" onclick="alternarVisibilidadPassword('input-password-confirm', this)" aria-label="Mostrar confirmación" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
             </div>
 
-            <div class="space-y-1">
-                <label class="block font-bold text-slate-700">Dirección y Ubicación de la Tienda</label>
-                <input type="text" id="input-direccion" placeholder="Ej: Av. Principal, C.C. Las Flores, Local 4" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-800 outline-none focus:border-pink-500">
+            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between text-[10px] font-extrabold">
+                    <span class="text-slate-600">Usa una contraseña segura: más de 8 caracteres, mayúscula, minúscula y número o símbolo.</span>
+                    <span id="txt-fuerza-password" class="text-rose-600">Débil</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="barra-fuerza-password" class="h-full w-0 bg-rose-500 transition-all duration-200"></div>
+                </div>
+                <p id="msg-coincidencia-password" class="text-[10px] font-bold hidden"></p>
+            </div>
+
+            <!-- OPERACIÓN, MODALIDAD Y VITRINA INICIAL -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <div class="space-y-1">
+                    <label class="block font-bold text-slate-700">Modalidad de Atención *</label>
+                    <select id="select-modalidad-atencion" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-bold text-slate-800 outline-none">
+                        <option value="presencial" selected>Presencial en el local</option>
+                        <option value="domicilio">A domicilio</option>
+                        <option value="mixta">Presencial y a domicilio</option>
+                    </select>
+                </div>
+                <div class="space-y-1">
+                    <label class="block font-bold text-slate-700">Política de Anticipo Inicial</label>
+                    <select id="select-politica-anticipo" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-bold text-slate-800 outline-none">
+                        <option value="abono_50" selected>Abono del 50% (mín. 30%)</option>
+                        <option value="pago_total">Pago completo (100%)</option>
+                        <option value="flexible">Abono flexible (mín. 30%)</option>
+                    </select>
+                </div>
+                <div class="space-y-1">
+                    <label class="block font-bold text-slate-700">Instagram o Red Social (Opcional)</label>
+                    <input type="text" id="input-red-social" placeholder="Ej: @studiomaria.ve" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-bold text-slate-800 outline-none">
+                </div>
+                <div class="space-y-1">
+                    <label class="block font-bold text-slate-700">Eslogan Corto (Opcional)</label>
+                    <input type="text" id="input-eslogan" maxlength="90" placeholder="Ej: Tu mejor versión cada día" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl font-bold text-slate-800 outline-none">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1">
+                    <label class="block font-bold text-slate-700">Ciudad *</label>
+                    <input type="text" id="input-ciudad" required placeholder="Ej: Cumaná" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-800 outline-none focus:border-pink-500">
+                </div>
+                <div class="space-y-1">
+                    <label class="block font-bold text-slate-700">Dirección / Sector de la Tienda</label>
+                    <input type="text" id="input-direccion" placeholder="Ej: Av. Principal, C.C. Las Flores, Local 4" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-slate-800 outline-none focus:border-pink-500">
+                </div>
             </div>
 
             <div class="space-y-2">
@@ -105,14 +230,25 @@
                 <div id="mapa-registro"></div>
             </div>
 
-            <!-- BLOQUE DE DATOS DE PAGO (Dinámico según el país seleccionado) -->
+            <!-- BLOQUE DE CONTACTO DE TIENDA Y DATOS DE PAGO -->
             <div id="seccion-datos-pago" class="space-y-3 pt-2 border-t border-slate-100 bg-pink-50/50 p-4 rounded-2xl border border-pink-100">
-                <label id="titulo-seccion-pago" class="block font-black text-pink-900 text-sm">Datos de Contacto & Pago Móvil</label>
+                <label id="titulo-seccion-pago" class="block font-black text-pink-900 text-sm">Datos de Contacto de la Tienda & Pago Móvil</label>
                 
-                <div class="space-y-1">
-                    <label class="block font-bold text-slate-700">WhatsApp de Contacto *</label>
-                    <input type="text" id="input-whatsapp" required placeholder="Ej: 04121234567 o +57..." oninput="this.value = this.value.replace(/[^0-9+]/g, '')" class="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold text-slate-800 outline-none">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="space-y-1">
+                        <label class="block font-bold text-slate-700">WhatsApp de Reservas *</label>
+                        <input type="text" id="input-whatsapp" required placeholder="Ej: 04121234567 o +57..." oninput="this.value = this.value.replace(/[^0-9+]/g, ''); sincronizarTelefonoTiendaSiMarcado();" class="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold text-slate-800 outline-none">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block font-bold text-slate-700">Teléfono de Contacto de la Tienda *</label>
+                        <input type="text" id="input-telefono-tienda" required placeholder="Ej: 02934123456 o 04121234567" oninput="this.value = this.value.replace(/[^0-9+\-\s]/g, '')" class="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold text-slate-800 outline-none">
+                    </div>
                 </div>
+
+                <label class="flex items-center gap-2 text-[11px] font-bold text-slate-700 cursor-pointer">
+                    <input type="checkbox" id="chk-mismo-telefono-wsp" onchange="sincronizarTelefonoTiendaSiMarcado()" class="w-4 h-4 text-pink-600 rounded">
+                    <span>Usar el mismo número para WhatsApp y teléfono de contacto de la tienda</span>
+                </label>
 
                 <!-- CAMPOS ESPECÍFICOS: VENEZUELA (Pago Móvil) -->
                 <div id="campos-pago-venezuela" class="space-y-3">
@@ -151,7 +287,7 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block font-bold text-slate-700 mb-1">Cédula o RIF *</label>
+                            <label class="block font-bold text-slate-700 mb-1">Cédula o RIF para Pago Móvil *</label>
                             <input type="text" id="input-cedula" placeholder="V-15111111" class="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold text-slate-800 outline-none">
                         </div>
                     </div>
@@ -210,7 +346,7 @@
                     <span>Acepto los <button type="button" onclick="abrirModalTerminos(event)" class="text-pink-600 font-bold underline hover:text-pink-700">Términos del Servicio, Privacidad y Exoneración Legal B2B</button> de Bonnyn.</span>
                 </label>
 
-                <button type="submit" class="w-full bg-pink-600 hover:bg-pink-700 text-white font-black p-3.5 rounded-2xl uppercase transition shadow-md tracking-wider">
+                <button type="submit" id="btn-submit-registro" class="w-full bg-pink-600 hover:bg-pink-700 text-white font-black p-3.5 rounded-2xl uppercase transition shadow-md tracking-wider">
                     <i class="fa-solid fa-rocket mr-1"></i> Registrar mi Negocio Gratis
                 </button>
             </div>
@@ -248,9 +384,146 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script>
+        const CATEGORIAS_28 = [
+            {"id": 1, "nombre": "Uñas", "icono": "💅"},
+            {"id": 2, "nombre": "Cejas y Pestañas", "icono": "👁️"},
+            {"id": 3, "nombre": "Maquilladora Profesional", "icono": "💄"},
+            {"id": 4, "nombre": "Barbería", "icono": "✂️"},
+            {"id": 5, "nombre": "Cabello", "icono": "💇‍♀️"},
+            {"id": 6, "nombre": "Esteticista Cosmética", "icono": "🌿"},
+            {"id": 7, "nombre": "Especialista en Micropigmentación", "icono": "✨"},
+            {"id": 8, "nombre": "Spa y Estética Corporal", "icono": "🧴"},
+            {"id": 9, "nombre": "Fisioterapeuta", "icono": "🦴"},
+            {"id": 10, "nombre": "Masajista / Quiromasajista", "icono": "💆‍♂️"},
+            {"id": 11, "nombre": "Psicólogo / Terapeuta", "icono": "🧠"},
+            {"id": 12, "nombre": "Odontólogo / Ortodoncista", "icono": "🦷"},
+            {"id": 13, "nombre": "Quiropráctico / Osteópata", "icono": "👐"},
+            {"id": 14, "nombre": "Fonoaudiólogo / Terapia del Lenguaje", "icono": "🗣️"},
+            {"id": 15, "nombre": "Depilación Láser / Depilación con Cera", "icono": "✨"},
+            {"id": 16, "nombre": "Peluquería Canina / Estética de Mascotas", "icono": "🐶"},
+            {"id": 17, "nombre": "Fotografía y Sesiones de Fotos", "icono": "📸"},
+            {"id": 18, "nombre": "Nutrición / Dietética", "icono": "🥗"},
+            {"id": 19, "nombre": "Podología Clínica / Cuidado del Pie", "icono": "🦶"},
+            {"id": 20, "nombre": "Coaching / Consultoría Personalizada", "icono": "🎯"},
+            {"id": 21, "nombre": "Entrenamiento Personal / Acondicionamiento", "icono": "🏋️‍♂️"},
+            {"id": 22, "nombre": "Tatuajes / Arte Corporal", "icono": "🖋️"},
+            {"id": 23, "nombre": "Asesoría Legal o Contable por Cita", "icono": "⚖️"},
+            {"id": 24, "nombre": "Medicina General / Consulta Médica Privada", "icono": "🩺"},
+            {"id": 25, "nombre": "Optometría / Salud Visual", "icono": "👓"},
+            {"id": 26, "nombre": "Asesoría de Imagen / Estilismo Personal", "icono": "👔"},
+            {"id": 27, "nombre": "Clases Particulares / Tutorías", "icono": "📚"},
+            {"id": 28, "nombre": "Limpieza / Detallado Automotriz", "icono": "🚗"}
+        ];
+
         let mapaReg, marcadorReg;
         let latDefault = 10.4534;
         let lonDefault = -64.1705;
+
+        function poblarEspecialidadesIniciales() {
+            const sel = document.getElementById('select-especialidad-inicial');
+            if (!sel) return;
+            sel.innerHTML = '<option value="" disabled selected>Selecciona categoría (#1 - #28)...</option>';
+            CATEGORIAS_28.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = String(cat.id);
+                opt.dataset.nombre = cat.nombre;
+                opt.textContent = `#${cat.id} ${cat.icono} ${cat.nombre}`;
+                sel.appendChild(opt);
+            });
+        }
+
+        function sincronizarDocPagoMovilSiVacio(valorDoc) {
+            const inputCedula = document.getElementById('input-cedula');
+            if (inputCedula && !inputCedula.dataset.editadoManual && !inputCedula.value.trim()) {
+                inputCedula.value = valorDoc;
+            }
+        }
+
+        function sincronizarTelefonoTiendaSiMarcado() {
+            const chk = document.getElementById('chk-mismo-telefono-wsp');
+            const wsp = document.getElementById('input-whatsapp');
+            const telTienda = document.getElementById('input-telefono-tienda');
+            if (chk && chk.checked && wsp && telTienda) {
+                telTienda.value = wsp.value;
+            }
+        }
+
+        function alternarVisibilidadPassword(inputId, btnEl) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            const esPassword = input.type === 'password';
+            input.type = esPassword ? 'text' : 'password';
+            if (btnEl) {
+                btnEl.innerHTML = esPassword
+                    ? '<i class="fa-regular fa-eye-slash"></i>'
+                    : '<i class="fa-regular fa-eye"></i>';
+            }
+        }
+
+        function evaluarSeguridadPassword() {
+            const pwd = document.getElementById('input-password')?.value || '';
+            const pwd2 = document.getElementById('input-password-confirm')?.value || '';
+            const txtFuerza = document.getElementById('txt-fuerza-password');
+            const barra = document.getElementById('barra-fuerza-password');
+            const msgCoinc = document.getElementById('msg-coincidencia-password');
+
+            let puntos = 0;
+            if (pwd.length >= 9) puntos += 35;
+            if (/[A-Z]/.test(pwd)) puntos += 20;
+            if (/[a-z]/.test(pwd)) puntos += 15;
+            if (/[0-9]/.test(pwd)) puntos += 15;
+            if (/[^A-Za-z0-9]/.test(pwd)) puntos += 15;
+
+            if (barra) {
+                barra.style.width = `${Math.min(100, puntos)}%`;
+                if (puntos < 50) {
+                    barra.className = 'h-full bg-rose-500 transition-all duration-200';
+                    if (txtFuerza) {
+                        txtFuerza.textContent = pwd.length < 9 ? 'Mín. 9 caracteres' : 'Débil';
+                        txtFuerza.className = 'text-rose-600';
+                    }
+                } else if (puntos < 80) {
+                    barra.className = 'h-full bg-amber-500 transition-all duration-200';
+                    if (txtFuerza) {
+                        txtFuerza.textContent = 'Media';
+                        txtFuerza.className = 'text-amber-600';
+                    }
+                } else {
+                    barra.className = 'h-full bg-emerald-500 transition-all duration-200';
+                    if (txtFuerza) {
+                        txtFuerza.textContent = 'Segura';
+                        txtFuerza.className = 'text-emerald-600';
+                    }
+                }
+            }
+
+            if (msgCoinc) {
+                if (!pwd2) {
+                    msgCoinc.classList.add('hidden');
+                } else if (pwd !== pwd2) {
+                    msgCoinc.textContent = 'Las contraseñas no coinciden.';
+                    msgCoinc.className = 'text-[10px] font-bold text-rose-600';
+                    msgCoinc.classList.remove('hidden');
+                } else {
+                    msgCoinc.textContent = '✓ Las contraseñas coinciden.';
+                    msgCoinc.className = 'text-[10px] font-bold text-emerald-600';
+                    msgCoinc.classList.remove('hidden');
+                }
+            }
+        }
+
+        function validarPasswordSegura(password, confirmacion) {
+            if (!password || password.length < 9) {
+                return "La contraseña debe tener más de 8 caracteres (mínimo 9 caracteres).";
+            }
+            if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !(/[0-9]/.test(password) || /[^A-Za-z0-9]/.test(password))) {
+                return "Usa una contraseña segura con mayúsculas, minúsculas y al menos un número o carácter especial.";
+            }
+            if (password !== confirmacion) {
+                return "La contraseña y su confirmación no coinciden.";
+            }
+            return null;
+        }
 
         function abrirModalTerminos(e) {
             e.preventDefault();
@@ -283,16 +556,32 @@
         function cambiarConfiguracionPais() {
             let pais = document.getElementById('select-pais').value;
             let monedaSel = document.getElementById('select-moneda');
+            let tzSel = document.getElementById('select-timezone');
             let bloqueVe = document.getElementById('campos-pago-venezuela');
             let bloqueInt = document.getElementById('campos-pago-internacional');
             let tituloPago = document.getElementById('titulo-seccion-pago');
             let labelMetodo = document.getElementById('label-tipo-metodo');
 
+            const mapaZonaPais = {
+                VE: 'America/Caracas',
+                CO: 'America/Bogota',
+                PE: 'America/Lima',
+                AR: 'America/Argentina/Buenos_Aires',
+                CL: 'America/Santiago',
+                EC: 'America/Guayaquil',
+                PA: 'America/Panama',
+                MX: 'America/Mexico_City',
+                US: 'America/New_York'
+            };
+            if (tzSel && mapaZonaPais[pais]) {
+                tzSel.value = mapaZonaPais[pais];
+            }
+
             if (pais === 'VE') {
                 monedaSel.value = 'USD';
                 bloqueVe.classList.remove('hidden');
                 bloqueInt.classList.add('hidden');
-                tituloPago.innerText = "Datos de Contacto & Pago Móvil";
+                tituloPago.innerText = "Datos de Contacto de la Tienda & Pago Móvil";
                 document.getElementById('input-banco').required = true;
                 document.getElementById('input-cedula').required = true;
                 document.getElementById('input-telpm').required = true;
@@ -309,7 +598,7 @@
 
                 bloqueVe.classList.add('hidden');
                 bloqueInt.classList.remove('hidden');
-                tituloPago.innerText = "Datos de Contacto & Coordinación de Pago Nacional";
+                tituloPago.innerText = "Datos de Contacto de la Tienda & Coordinación de Pago Nacional";
                 document.getElementById('input-banco').required = false;
                 document.getElementById('input-cedula').required = false;
                 document.getElementById('input-telpm').required = false;
@@ -318,40 +607,130 @@
             }
         }
 
+        function detectarSesionSocioActiva() {
+            const idGuardado = localStorage.getItem('profesional_id');
+            return Boolean(idGuardado && /^\d+$/.test(String(idGuardado).trim()));
+        }
+
+        function actualizarEstadoBloqueoRegistro() {
+            const aviso = document.getElementById('aviso-sesion-activa');
+            const form = document.querySelector('form[onsubmit*="registrarNegocio"]');
+            const sesionActiva = detectarSesionSocioActiva();
+
+            if (aviso) {
+                aviso.classList.toggle('hidden', !sesionActiva);
+            }
+            if (form) {
+                form.querySelectorAll('input, select, button[type="submit"]').forEach((el) => {
+                    el.disabled = sesionActiva;
+                });
+                form.classList.toggle('opacity-50', sesionActiva);
+                form.classList.toggle('pointer-events-none', sesionActiva);
+            }
+        }
+
+        async function cerrarSesionParaRegistro() {
+            const btn = document.getElementById('btn-cerrar-sesion-registro');
+            if (btn) btn.disabled = true;
+
+            try {
+                await fetch('/api/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+            } catch (_) {}
+
+            localStorage.removeItem('profesional_id');
+            localStorage.removeItem('slug_negocio');
+            sessionStorage.clear();
+            actualizarEstadoBloqueoRegistro();
+
+            if (btn) btn.disabled = false;
+        }
+
         async function registrarNegocio(event) {
             event.preventDefault();
 
-            let nombre = document.getElementById('input-nombre').value;
-            let slug = document.getElementById('input-slug').value;
-            let correo = document.getElementById('input-correo').value;
+            if (detectarSesionSocioActiva()) {
+                actualizarEstadoBloqueoRegistro();
+                alert("⚠️ Cierra primero la sesión de socio activa en este navegador antes de registrar una nueva cuenta.");
+                return;
+            }
+
+            let nombreResponsable = document.getElementById('input-nombre-responsable').value.trim();
+            let apellidoResponsable = document.getElementById('input-apellido-responsable').value.trim();
+            let docResponsable = document.getElementById('input-doc-responsable').value.trim();
+
+            let nombre = document.getElementById('input-nombre').value.trim();
+            let slug = document.getElementById('input-slug').value.trim();
+
+            const selEsp = document.getElementById('select-especialidad-inicial');
+            const optEsp = selEsp.options[selEsp.selectedIndex];
+            const especialidadId = selEsp.value ? parseInt(selEsp.value, 10) : null;
+            const especialidadNombre = optEsp ? (optEsp.dataset.nombre || '') : '';
+
+            if (!especialidadId) {
+                alert("Selecciona la especialidad (#1 al #28) del especialista inicial.");
+                selEsp.focus();
+                return;
+            }
+
+            let correo = document.getElementById('input-correo').value.trim();
             let password = document.getElementById('input-password').value;
-            let direccion = document.getElementById('input-direccion').value;
-            let whatsapp = document.getElementById('input-whatsapp').value;
+            let passwordConfirm = document.getElementById('input-password-confirm').value;
+
+            const errorPwd = validarPasswordSegura(password, passwordConfirm);
+            if (errorPwd) {
+                alert(errorPwd);
+                document.getElementById('input-password').focus();
+                return;
+            }
+
+            let timezone = document.getElementById('select-timezone').value;
+            let modalidadAtencion = document.getElementById('select-modalidad-atencion').value;
+            let politicaAnticipo = document.getElementById('select-politica-anticipo').value;
+            let redSocial = document.getElementById('input-red-social').value.trim();
+            let eslogan = document.getElementById('input-eslogan').value.trim();
+
+            let ciudad = document.getElementById('input-ciudad').value.trim();
+            let direccion = document.getElementById('input-direccion').value.trim();
+            let whatsapp = document.getElementById('input-whatsapp').value.trim();
+            let telefonoTienda = document.getElementById('input-telefono-tienda').value.trim();
             let pais = document.getElementById('select-pais').value;
             let moneda = document.getElementById('select-moneda').value;
-            
-            // Datos específicos según país
-            let banco = pais === 'VE' ? document.getElementById('input-banco').value : 'N/A';
-            let cedula = pais === 'VE' ? document.getElementById('input-cedula').value : 'N/A';
-            let telpm = pais === 'VE' ? document.getElementById('input-telpm').value : 'N/A';
 
-            let metodo_nacional_tipo = pais !== 'VE' ? document.getElementById('input-metodo-nacional-tipo').value : 'Pago Móvil';
-            let banco_local = pais !== 'VE' ? document.getElementById('input-banco-local').value : '';
-            let cuenta_local = pais !== 'VE' ? document.getElementById('input-cuenta-local').value : '';
-            let titular_local = pais !== 'VE' ? document.getElementById('input-titular-local').value : '';
-            
-            // Pasarelas Globales
-            let binance_pay_id = document.getElementById('input-binance').value;
-            let airtm_correo = document.getElementById('input-airtm').value;
+            let banco = pais === 'VE' ? document.getElementById('input-banco').value : 'N/A';
+            let cedula = pais === 'VE' ? (document.getElementById('input-cedula').value.trim() || docResponsable) : docResponsable;
+            let telpm = pais === 'VE' ? document.getElementById('input-telpm').value.trim() : 'N/A';
+
+            let metodo_nacional_tipo = pais !== 'VE' ? document.getElementById('input-metodo-nacional-tipo').value.trim() : 'Pago Móvil';
+            let banco_local = pais !== 'VE' ? document.getElementById('input-banco-local').value.trim() : '';
+            let cuenta_local = pais !== 'VE' ? document.getElementById('input-cuenta-local').value.trim() : '';
+            let titular_local = pais !== 'VE' ? document.getElementById('input-titular-local').value.trim() : '';
+
+            let binance_pay_id = document.getElementById('input-binance').value.trim();
+            let airtm_correo = document.getElementById('input-airtm').value.trim();
 
             let pos = marcadorReg.getLatLng();
 
             let payload = {
+                nombre_responsable: nombreResponsable,
+                apellido_responsable: apellidoResponsable,
+                cedula_rif_responsable: docResponsable,
                 nombre_negocio: nombre,
                 slug: slug,
+                especialidad_id: especialidadId,
+                especialidad: especialidadNombre,
+                timezone: timezone,
+                modalidad_atencion: modalidadAtencion,
+                politica_anticipo: politicaAnticipo,
+                red_social_principal: redSocial,
+                eslogan_corto: eslogan,
                 email: correo,
                 password: password,
                 telefono_whatsapp: whatsapp,
+                telefono_contacto_tienda: telefonoTienda,
+                ciudad: ciudad,
                 direccion: direccion,
                 pais: pais,
                 moneda: moneda,
@@ -368,29 +747,49 @@
                 longitud: pos.lng
             };
 
+            const btnSubmit = document.getElementById('btn-submit-registro');
+            const txtOriginal = btnSubmit ? btnSubmit.innerHTML : '';
+            if (btnSubmit) {
+                btnSubmit.disabled = true;
+                btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Registrando negocio...';
+            }
+
             try {
                 let res = await fetch('/api/registro', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
                     body: JSON.stringify(payload)
                 });
 
                 if (res.ok) {
                     let data = await res.json();
-                    localStorage.setItem('profesional_id', data.profesional_id);
+                    localStorage.setItem('profesional_id', String(data.profesional_id));
                     localStorage.setItem('slug_negocio', slug);
                     alert("¡Negocio registrado con éxito!");
-                    window.location.href = '/admin';
+                    window.location.replace('/admin');
                 } else {
                     let err = await res.json();
                     alert("Error en el registro: " + (err.detail || "Verifica los datos"));
                 }
-            } catch(e) {
+            } catch (e) {
                 alert("Error de conexión al registrar el negocio.");
+            } finally {
+                if (btnSubmit) {
+                    btnSubmit.disabled = false;
+                    btnSubmit.innerHTML = txtOriginal;
+                }
             }
         }
 
-        window.onload = inicializarMapaRegistro;
+        window.onload = function () {
+            poblarEspecialidadesIniciales();
+            document.getElementById('input-cedula')?.addEventListener('input', function () {
+                this.dataset.editadoManual = this.value.trim() ? '1' : '';
+            });
+            inicializarMapaRegistro();
+            actualizarEstadoBloqueoRegistro();
+        };
     </script>
 </body>
 </html>

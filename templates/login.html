@@ -131,38 +131,55 @@
             }
         };
 
-        async function iniciarSesion(event) {
+	async function iniciarSesion(event) {
             event.preventDefault();
-            let correoVal = document.getElementById('correo').value;
+            const form = event.target;
+            const btnSubmit = form ? form.querySelector('button[type="submit"]') : null;
+
+            let correoVal = document.getElementById('correo').value.trim();
             let passwordVal = document.getElementById('password').value;
             let recordarCheck = document.getElementById('recordar-correo').checked;
 
-            // Manejo de memoria para recordar correo[cite: 23, 24]
             if (recordarCheck) {
                 localStorage.setItem('bonnyn_correo_recordado', correoVal);
             } else {
                 localStorage.removeItem('bonnyn_correo_recordado');
             }
 
-            let datos = {
-                correo: correoVal,
-                password: passwordVal
-            };
+            if (btnSubmit) btnSubmit.disabled = true;
 
-            let res = await fetch('/api/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include', // ¡Crucial! Permite recibir y almacenar la cookie HttpOnly en el navegador
-                body: JSON.stringify(datos)
-            });
+            try {
+                let res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        correo: correoVal,
+                        password: passwordVal
+                    })
+                });
 
-            let r = await res.json();
-            if (res.ok) {
-                localStorage.setItem('profesional_id', r.profesional_id);
-                localStorage.setItem('slug_negocio', r.slug);
-                window.location.href = '/admin';
-            } else {
-                alert("Error: " + (r.detail || "Credenciales incorrectas"));
+                let texto = await res.text();
+                let r = {};
+                try {
+                    r = texto ? JSON.parse(texto) : {};
+                } catch (_) {
+                    r = { detail: texto };
+                }
+
+                if (res.ok && r.profesional_id) {
+                    localStorage.removeItem('profesional_id');
+                    localStorage.removeItem('slug_negocio');
+                    localStorage.setItem('profesional_id', String(r.profesional_id));
+                    localStorage.setItem('slug_negocio', r.slug || '');
+                    window.location.replace('/admin');
+                } else {
+                    alert("Error: " + (r.detail || "Credenciales incorrectas"));
+                }
+            } catch (e) {
+                alert("Error de conexión al intentar iniciar sesión.");
+            } finally {
+                if (btnSubmit) btnSubmit.disabled = false;
             }
         }
 
@@ -174,16 +191,27 @@
             document.getElementById('alerta-bloqueo').classList.add('hidden');
         }
 
-        function volverAlLogin() {
+	function volverAlLogin() {
             detenerTimer();
+            correoRecuperacionGlobal = '';
             document.getElementById('card-recuperacion').classList.add('hidden');
             document.getElementById('card-login').classList.remove('hidden');
             document.getElementById('recu-correo').value = '';
             document.getElementById('recu-codigo').value = '';
             document.getElementById('recu-password').value = '';
             document.getElementById('alerta-bloqueo').classList.add('hidden');
-        }
 
+            const btnCambiar = document.getElementById('btn-cambiar-pass');
+            const btnEnviar = document.getElementById('btn-enviar-codigo');
+            if (btnCambiar) {
+                btnCambiar.disabled = false;
+                btnCambiar.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+            if (btnEnviar) {
+                btnEnviar.disabled = false;
+                btnEnviar.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
         function iniciarTimer() {
             detenerTimer();
             tiempoRestante = 80;
