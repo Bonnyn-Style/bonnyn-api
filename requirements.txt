@@ -34,3 +34,4 @@ slowapi
 pandas
 openpyxl
 psycopg[binary]
+reportlab
