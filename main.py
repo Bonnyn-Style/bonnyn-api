@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy import text
+from sqlalchemy import text, func
 import models
 from database import engine, get_db, SessionLocal
 import schemas
@@ -2937,6 +2937,99 @@ def pagina_principal(request: Request):
 def obtener_tasa_bcv(db: Session = Depends(get_db)):
     return {"tasa": leer_tasa_local(db), "fecha": str(datetime.date.today())}
 
+# ==========================================
+# DETECCIÓN DE PAÍS POR IP (CON CACHÉ TTL 24H)
+# ==========================================
+_CACHE_PAIS_IP: dict[str, tuple[str, float]] = {}
+_TTL_PAIS_IP_SEG = 86400  # 24 horas
+
+_IP_PRIVADA_PREFIXES = (
+    "127.", "10.", "192.168.", "::1", "fc00:", "fd00:", "fe80:",
+)
+
+
+def _es_ip_privada(ip: str) -> bool:
+    ip_limpia = (ip or "").strip().lower()
+    if not ip_limpia:
+        return True
+    if ip_limpia.startswith("::ffff:"):
+        ip_limpia = ip_limpia[7:]
+    return ip_limpia.startswith(_IP_PRIVADA_PREFIXES) or ip_limpia.startswith("172.") and _es_172_privada(ip_limpia)
+
+
+def _es_172_privada(ip: str) -> bool:
+    try:
+        partes = ip.split(".")
+        return len(partes) == 4 and partes[0] == "172" and 16 <= int(partes[1]) <= 31
+    except Exception:
+        return False
+
+
+def _extraer_ip_cliente(request: Request) -> str:
+    xff = (request.headers.get("x-forwarded-for") or "").strip()
+    if xff:
+        for candidato in xff.split(","):
+            ip_c = candidato.strip()
+            if ip_c and not _es_ip_privada(ip_c):
+                return ip_c
+    x_real = (request.headers.get("x-real-ip") or "").strip()
+    if x_real and not _es_ip_privada(x_real):
+        return x_real
+    return (request.client.host if request.client else "") or ""
+
+
+@app.get("/api/detectar-pais")
+def detectar_pais_por_ip(request: Request):
+    # 1. Cloudflare header directo
+    cf_country = (request.headers.get("cf-ipcountry") or "").strip().upper()
+    if len(cf_country) == 2 and cf_country not in ("XX", "T1"):
+        pais_norm = normalizar_codigo_pais(cf_country)
+        return {"pais": pais_norm, "country_code": pais_norm, "origen": "cloudflare"}
+
+    # 2. Headers de otros proxies/CDNs comunes
+    for hdr in ("x-vercel-ip-country", "x-appengine-country", "fly-client-country"):
+        val = (request.headers.get(hdr) or "").strip().upper()
+        if len(val) == 2 and val != "ZZ":
+            pais_norm = normalizar_codigo_pais(val)
+            return {"pais": pais_norm, "country_code": pais_norm, "origen": hdr}
+
+    # 3. IP pública + caché en memoria (TTL 24h)
+    ip_cliente = _extraer_ip_cliente(request)
+    if _es_ip_privada(ip_cliente):
+        return {"pais": "VE", "country_code": "VE", "origen": "default_local"}
+
+    ahora = time.time()
+    cached = _CACHE_PAIS_IP.get(ip_cliente)
+    if cached and (ahora - cached[1]) < _TTL_PAIS_IP_SEG:
+        return {"pais": cached[0], "country_code": cached[0], "origen": "cache"}
+
+    pais_detectado = None
+    try:
+        resp = httpx.get(f"https://ipapi.co/{ip_cliente}/country/", timeout=3.0)
+        if resp.status_code == 200:
+            cod = resp.text.strip().upper()
+            if len(cod) == 2 and cod.isalpha():
+                pais_detectado = normalizar_codigo_pais(cod)
+    except Exception:
+        pais_detectado = None
+
+    if not pais_detectado:
+        try:
+            resp = httpx.get(f"https://ipwho.is/{ip_cliente}", timeout=3.0)
+            if resp.status_code == 200:
+                data = resp.json()
+                cod = str(data.get("country_code") or "").strip().upper()
+                if data.get("success") and len(cod) == 2:
+                    pais_detectado = normalizar_codigo_pais(cod)
+        except Exception:
+            pais_detectado = None
+
+    if pais_detectado:
+        _CACHE_PAIS_IP[ip_cliente] = (pais_detectado, ahora)
+        return {"pais": pais_detectado, "country_code": pais_detectado, "origen": "geoip"}
+
+    return {"pais": "VE", "country_code": "VE", "origen": "default_local"}
+
 @app.get("/api/vitrina-elite")
 def obtener_vitrina_elite(db: Session = Depends(get_db)):
     tiendas_elite = db.query(models.Profesional).filter(models.Profesional.plan == "elite", models.Profesional.estado_cuenta == "activo").all()
@@ -2969,6 +3062,8 @@ def explorar_salones_publico(
     limite: int = 12,
     db: Session = Depends(get_db)
 ):
+    from sqlalchemy import func
+
     pagina = max(1, int(pagina or 1))
     limite = min(36, max(4, int(limite or 12)))
     q_norm = _normalizar_busqueda(q)
@@ -2979,6 +3074,26 @@ def explorar_salones_publico(
         models.Profesional.estado_cuenta == "activo",
         models.Profesional.plan != "suspendido_multa"
     ).all()
+
+    socio_ids = [s.id for s in socios]
+    stats_resenas_map: dict[int, tuple[float, int]] = {}
+    if socio_ids:
+        filas_stats = (
+            db.query(
+                models.Cita.profesional_id,
+                func.avg(models.Cita.calificacion),
+                func.count(models.Cita.id),
+            )
+            .filter(
+                models.Cita.profesional_id.in_(socio_ids),
+                models.Cita.calificacion.isnot(None),
+            )
+            .group_by(models.Cita.profesional_id)
+            .all()
+        )
+        for prof_id, prom, cnt in filas_stats:
+            if cnt and prom is not None:
+                stats_resenas_map[int(prof_id)] = (round(float(prom), 1), int(cnt))
 
     categorias_map = {
         c.id: {"id": c.id, "nombre": c.nombre, "icono": c.icono}
@@ -3039,6 +3154,7 @@ def explorar_salones_publico(
                 distancia_km = None
 
         prioridad_plan = 0 if plan_actual == "elite" else (1 if plan_actual == "profesional" else 2)
+        prom_resena, total_resenas = stats_resenas_map.get(s.id, (None, 0))
 
         # SOLO CAMPOS PÚBLICOS DE VITRINA (Cero datos privados del socio)
         resultados.append({
@@ -3055,6 +3171,8 @@ def explorar_salones_publico(
             "precio_desde": min([float(srv.precio_usd or 0) for srv in servicios_s]),
             "simbolo_moneda": s.simbolo_moneda or ("S/" if pais_socio == "PE" else "$"),
             "distancia_km": distancia_km,
+            "calificacion_promedio": prom_resena,
+            "total_resenas": total_resenas,
             "_prioridad": prioridad_plan,
             "_id": s.id
         })

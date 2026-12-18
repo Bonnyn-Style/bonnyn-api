@@ -76,6 +76,9 @@
             background-size: 200% 200%;
             animation: gradientShift 5s ease infinite;
         }
+        .search-spotlight {
+            box-shadow: 0 20px 50px -20px rgba(225, 29, 72, 0.16), 0 8px 20px -10px rgba(15, 23, 42, 0.08);
+        }
         .reveal {
             opacity: 0;
             transform: translateY(20px);
@@ -217,39 +220,50 @@
     <!-- ========================================== -->
     <!-- MOTOR DE BÚSQUEDA DE SALONES Y CONSULTORIOS -->
     <!-- ========================================== -->
-    <section id="explorar" class="py-14 sm:py-20 bg-white border-b border-slate-200/70">
+    <section id="explorar" class="py-14 sm:py-20 bg-gradient-to-b from-white via-rose-50/30 to-white border-b border-slate-200/70">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-3xl mx-auto mb-10 reveal">
-                <span class="inline-block px-3.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-extrabold uppercase tracking-wider mb-3">
+            <div class="text-center max-w-3xl mx-auto mb-8 reveal">
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-extrabold uppercase tracking-wider mb-3 shadow-xs">
                     ✨ Directorio Inteligente Bonnyn
                 </span>
                 <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
                     Encuentra tu salón, barbería o especialista ideal
                 </h2>
                 <p class="text-sm sm:text-base text-slate-600 mt-2.5">
-                    Filtra por país, zona, servicio o activa tu ubicación para ver opciones cercanas y reservas VIP al instante.
+                    Detectamos tu país automáticamente para mostrarte los mejores negocios cerca de ti con reseñas reales y reserva inmediata.
                 </p>
+
+                <!-- PÍLDORA INFORMATIVA DE PAÍS DETECTADO -->
+                <div class="mt-4 inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-full bg-white border border-rose-200/80 shadow-xs text-xs font-bold text-slate-700">
+                    <span id="texto-contexto-pais">Mostrando negocios en <strong>🇻🇪 Venezuela</strong></span>
+                    <span class="text-slate-300">·</span>
+                    <button type="button" onclick="enfocarSelectorPais()" class="text-rose-600 hover:text-rose-700 underline decoration-rose-300 underline-offset-2 font-extrabold transition">
+                        Cambiar país
+                    </button>
+                </div>
             </div>
 
-            <!-- BARRA DE BÚSQUEDA ROBUSTA -->
-            <div class="bg-slate-50 p-4 sm:p-6 rounded-3xl border border-slate-200 shadow-sm mb-6 reveal">
+            <!-- BARRA DE BÚSQUEDA PROTAGONISTA -->
+            <div class="bg-white p-5 sm:p-7 rounded-3xl border-2 border-rose-100 search-spotlight mb-6 reveal">
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
                     <!-- Texto libre -->
                     <div class="md:col-span-5 relative">
-                        <label for="buscador-q" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Negocio, servicio o ciudad/zona</label>
+                        <label for="buscador-q" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Negocio, servicio o ciudad/zona</label>
                         <div class="relative">
-                            <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400">🔍</span>
-                            <input id="buscador-q" type="text" placeholder="Ej: uñas, barbería, spa, Cumaná, Caracas..."
-                                class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white border border-slate-200 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent transition">
+                            <span class="absolute inset-y-0 left-3.5 flex items-center text-rose-500">🔍</span>
+                            <input id="buscador-q" type="text" placeholder="Ej: uñas, manicure, barbería, fade, spa, Cumaná..."
+                                class="w-full pl-10 pr-4 py-3.5 rounded-2xl bg-slate-50/80 border border-slate-200 text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent transition">
                         </div>
                     </div>
 
                     <!-- País -->
                     <div class="md:col-span-3">
-                        <label for="buscador-pais" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">País</label>
-                        <select id="buscador-pais" class="w-full px-3.5 py-3 rounded-2xl bg-white border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500">
-                            <option value="TODOS">🌎 Todos los países</option>
-                            <option value="VE">🇻🇪 Venezuela</option>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="buscador-pais" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600">País</label>
+                            <span id="badge-pais-detectado" class="text-[10px] font-extrabold text-rose-600">🇻🇪 Venezuela</span>
+                        </div>
+                        <select id="buscador-pais" class="w-full px-3.5 py-3.5 rounded-2xl bg-slate-50/80 border border-slate-200 text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 transition">
+                            <option value="VE" selected>🇻🇪 Venezuela</option>
                             <option value="CO">🇨🇴 Colombia</option>
                             <option value="PE">🇵🇪 Perú</option>
                             <option value="CL">🇨🇱 Chile</option>
@@ -259,36 +273,44 @@
                             <option value="PA">🇵🇦 Panamá</option>
                             <option value="US">🇺🇸 Estados Unidos</option>
                             <option value="ES">🇪🇸 España</option>
+                            <option value="TODOS">🌎 Todos los países</option>
                         </select>
                     </div>
 
                     <!-- Categoría -->
                     <div class="md:col-span-2">
-                        <label for="buscador-categoria" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Especialidad</label>
-                        <select id="buscador-categoria" class="w-full px-3.5 py-3 rounded-2xl bg-white border border-slate-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                        <label for="buscador-categoria" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Especialidad</label>
+                        <select id="buscador-categoria" class="w-full px-3.5 py-3.5 rounded-2xl bg-slate-50/80 border border-slate-200 text-sm font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 transition">
                             <option value="">Todas</option>
                         </select>
                     </div>
 
-                    <!-- Botón Buscar + GPS -->
-                    <div class="md:col-span-2 flex flex-col justify-end gap-2">
+                    <!-- Botón Buscar -->
+                    <div class="md:col-span-2 flex flex-col justify-end">
                         <button type="button" onclick="ejecutarBusquedaSalones(1)"
-                            class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-extrabold text-sm shadow-md transition">
-                            Buscar
+                            class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white font-extrabold text-sm shadow-lg shadow-rose-200 hover:shadow-xl transition transform hover:-translate-y-0.5">
+                            Buscar ahora
                         </button>
                     </div>
                 </div>
 
-                <!-- Controles secundarios: Cerca de mí + Ordenamiento -->
-                <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-4 border-t border-slate-200/80">
+                <!-- Controles secundarios: Cerca de mí + Solo VIP + Ordenamiento -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-4 border-t border-slate-100">
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" id="btn-cerca-de-mi" onclick="activarGeolocalizacionCliente()"
-                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 text-xs font-bold transition shadow-xs">
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 text-xs font-extrabold transition shadow-xs">
                             <span>📍</span>
                             <span id="txt-cerca-de-mi">Usar mi ubicación (Cerca de mí)</span>
                         </button>
+
+                        <button type="button" id="btn-filtro-vip" onclick="alternarSoloVip()"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold transition">
+                            <span>👑</span>
+                            <span>Solo VIP</span>
+                        </button>
+
                         <button type="button" id="btn-limpiar-filtros" onclick="limpiarFiltrosBusqueda()"
-                            class="hidden px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 transition">
+                            class="hidden px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-rose-600 transition">
                             ✕ Limpiar filtros
                         </button>
                     </div>
@@ -296,7 +318,7 @@
                     <div class="flex items-center gap-2 text-xs">
                         <span class="font-bold text-slate-500">Ordenar:</span>
                         <select id="buscador-orden" onchange="ejecutarBusquedaSalones(1)"
-                            class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                            class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500">
                             <option value="vip">👑 Recomendados VIP</option>
                             <option value="cercanos">📍 Más cercanos a mí</option>
                             <option value="nombre">🔤 Orden alfabético</option>
@@ -311,8 +333,8 @@
             </div>
 
             <!-- ESTADO DE RESULTADOS -->
-            <div class="flex items-center justify-between mb-5">
-                <p id="resumen-resultados-busqueda" class="text-xs sm:text-sm font-bold text-slate-600">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <p id="resumen-resultados-busqueda" class="text-xs sm:text-sm font-extrabold text-slate-700">
                     Cargando salones y consultorios disponibles...
                 </p>
                 <span class="text-[11px] font-semibold text-slate-400">🔒 Datos privados de socios protegidos</span>
@@ -326,16 +348,38 @@
                 <div class="h-64 rounded-3xl bg-slate-100 animate-pulse"></div>
             </div>
 
-            <!-- PAGINACIÓN DEL DIRECTORIO -->
-            <div id="paginacion-salones" class="hidden mt-8 flex items-center justify-center gap-3">
-                <button type="button" id="btn-salones-prev" onclick="cambiarPaginaSalones(-1)"
-                    class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40">
-                    ← Anterior
+            <!-- FALLBACK INTELIGENTE CUANDO HAY POCOS LOCALES EN EL PAÍS -->
+            <div id="banner-otros-paises" class="hidden mt-8 bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
+                <div>
+                    <p class="text-sm font-extrabold">¿Quieres explorar más opciones?</p>
+                    <p class="text-xs text-slate-300 mt-0.5">También puedes ver establecimientos destacados disponibles en otros países.</p>
+                </div>
+                <button type="button" onclick="verTodosLosPaises()"
+                    class="shrink-0 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-extrabold shadow transition">
+                    🌎 Ver negocios destacados en otros países
                 </button>
-                <span id="info-paginacion-salones" class="text-xs font-extrabold text-slate-600">Página 1 de 1</span>
+            </div>
+
+            <!-- PAGINACIÓN DEL DIRECTORIO (BOTONES ESTILIZADOS) -->
+            <div id="paginacion-salones" class="hidden mt-10 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 bg-white border border-slate-200 rounded-2xl p-3 max-w-fit mx-auto shadow-sm">
+                <button type="button" id="btn-salones-prev" onclick="cambiarPaginaSalones(-1)"
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-800 hover:text-rose-700 border border-slate-200 hover:border-rose-200 text-xs font-extrabold shadow-xs transition disabled:opacity-40 disabled:pointer-events-none">
+                    <span>←</span>
+                    <span>Anterior</span>
+                </button>
+
+                <div id="numeros-paginacion-salones" class="flex items-center gap-1.5">
+                    <!-- Botones numéricos generados dinámicamente -->
+                </div>
+
+                <span id="info-paginacion-salones" class="hidden sm:inline-block px-2.5 text-xs font-extrabold text-slate-500">
+                    Página 1 de 1
+                </span>
+
                 <button type="button" id="btn-salones-next" onclick="cambiarPaginaSalones(1)"
-                    class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40">
-                    Siguiente →
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white text-xs font-extrabold shadow-sm transition disabled:opacity-40 disabled:pointer-events-none">
+                    <span>Siguiente</span>
+                    <span>→</span>
                 </button>
             </div>
         </div>
@@ -669,8 +713,57 @@
         </div>
     </footer>
 
-    <!-- JAVASCRIPT DEL MOTOR DE BÚSQUEDA, LOADING Y ANIMACIONES -->
+    <!-- JAVASCRIPT DEL MOTOR DE BÚSQUEDA, DETECCIÓN DE PAÍS, RESEÑAS Y ANIMACIONES -->
     <script>
+        const LIMITE_SALONES_POR_PAGINA = 9; // Cambia a 6 si prefieres exactamente 6 por página
+        const STORAGE_KEY_PAIS = 'bonnyn_pais_preferido';
+        const STORAGE_KEY_ULTIMA_BUSQUEDA = 'bonnyn_ultima_busqueda';
+
+        const PAISES_ETIQUETA = {
+            VE: '🇻🇪 Venezuela',
+            CO: '🇨🇴 Colombia',
+            PE: '🇵🇪 Perú',
+            CL: '🇨🇱 Chile',
+            AR: '🇦🇷 Argentina',
+            MX: '🇲🇽 México',
+            EC: '🇪🇨 Ecuador',
+            PA: '🇵🇦 Panamá',
+            US: '🇺🇸 Estados Unidos',
+            ES: '🇪🇸 España',
+            TODOS: '🌎 Todos los países'
+        };
+
+        // Sinónimos para búsqueda inteligente en cliente (complementa el filtro del backend)
+        const SINONIMOS_BUSQUEDA = {
+            manicure: 'uñas',
+            pedicure: 'uñas',
+            acrilicas: 'uñas',
+            acrílicas: 'uñas',
+            esmalte: 'uñas',
+            gel: 'uñas',
+            barba: 'barbería',
+            fade: 'barbería',
+            degradado: 'barbería',
+            peluqueria: 'cabello',
+            peluquería: 'cabello',
+            secado: 'cabello',
+            keratina: 'cabello',
+            tinte: 'cabello',
+            microblading: 'cejas',
+            pestanas: 'pestañas',
+            lifting: 'pestañas',
+            masaje: 'spa',
+            relajacion: 'spa',
+            facial: 'estética',
+            limpieza: 'estética',
+            dientes: 'odontología',
+            dentista: 'odontología',
+            carro: 'automotriz',
+            auto: 'automotriz',
+            lavado: 'automotriz',
+            detailing: 'automotriz'
+        };
+
         function ocultarLoaderBonnyn() {
             const loader = document.getElementById('bonnyn-loader');
             if (loader && !loader.classList.contains('loader-hidden')) {
@@ -685,6 +778,8 @@
 
         let paginaSalonesActual = 1;
         let totalPaginasSalones = 1;
+        let paisPorDefectoCliente = 'VE';
+        let soloVipActivo = false;
         let latCliente = null;
         let lonCliente = null;
         let categoriasCargadas = false;
@@ -698,6 +793,112 @@
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
+        }
+
+        function normalizarTerminoBusqueda(texto) {
+            const limpio = (texto || '').trim();
+            if (!limpio) return '';
+            const lower = limpio.toLowerCase();
+            return SINONIMOS_BUSQUEDA[lower] || limpio;
+        }
+
+        function actualizarIndicadorPais(codigoPais, esDetectadoPorIp = false) {
+            const etiqueta = PAISES_ETIQUETA[codigoPais] || codigoPais;
+            const badge = document.getElementById('badge-pais-detectado');
+            const ctx = document.getElementById('texto-contexto-pais');
+            if (badge) badge.textContent = etiqueta;
+            if (ctx) {
+                if (codigoPais === 'TODOS') {
+                    ctx.innerHTML = `Mostrando negocios en <strong>${escapeHtml(etiqueta)}</strong>`;
+                } else {
+                    const sufijo = esDetectadoPorIp ? ' según tu ubicación' : '';
+                    ctx.innerHTML = `Mostrando negocios en <strong>${escapeHtml(etiqueta)}</strong>${sufijo}`;
+                }
+            }
+        }
+
+        function enfocarSelectorPais() {
+            const selPais = document.getElementById('buscador-pais');
+            if (selPais) {
+                selPais.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => selPais.focus(), 250);
+            }
+        }
+
+        function verTodosLosPaises() {
+            const selPais = document.getElementById('buscador-pais');
+            if (selPais) {
+                selPais.value = 'TODOS';
+                try { localStorage.setItem(STORAGE_KEY_PAIS, 'TODOS'); } catch (_) {}
+                actualizarIndicadorPais('TODOS', false);
+                ejecutarBusquedaSalones(1);
+            }
+        }
+
+        function alternarSoloVip() {
+            soloVipActivo = !soloVipActivo;
+            const btn = document.getElementById('btn-filtro-vip');
+            if (btn) {
+                btn.className = soloVipActivo
+                    ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 border border-amber-500 text-xs font-extrabold shadow-sm transition'
+                    : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold transition';
+            }
+            ejecutarBusquedaSalones(1);
+        }
+
+        // 1. Si el usuario ya eligió un país manualmente, respeta localStorage.
+        // 2. Si es su primera visita, consulta /api/detectar-pais y con fallback GeoIP en cliente.
+        // 3. Fallback seguro: 'VE'.
+        async function detectarPaisClienteInicial() {
+            const selPais = document.getElementById('buscador-pais');
+            if (!selPais) return;
+
+            let guardado = null;
+            try { guardado = localStorage.getItem(STORAGE_KEY_PAIS); } catch (_) {}
+
+            if (guardado && Array.from(selPais.options).some(o => o.value === guardado)) {
+                paisPorDefectoCliente = guardado;
+                selPais.value = guardado;
+                actualizarIndicadorPais(guardado, false);
+                return;
+            }
+
+            let codigoDetectado = null;
+            let detectadoPorIp = false;
+
+            try {
+                const resp = await fetch('/api/detectar-pais', { cache: 'no-store' });
+                if (resp.ok) {
+                    const info = await resp.json();
+                    const cod = String(info.pais || info.country_code || '').toUpperCase();
+                    if (cod && Array.from(selPais.options).some(o => o.value === cod)) {
+                        codigoDetectado = cod;
+                        detectadoPorIp = info.origen !== 'default_local';
+                    }
+                }
+            } catch (_) {
+                // Fallback a GeoIP en cliente
+            }
+
+            if (!detectadoPorIp) {
+                try {
+                    const rGeo = await fetch('https://ipapi.co/json/', { cache: 'no-store' });
+                    if (rGeo.ok) {
+                        const geo = await rGeo.json();
+                        const cod = String(geo.country_code || '').toUpperCase();
+                        if (cod && Array.from(selPais.options).some(o => o.value === cod)) {
+                            codigoDetectado = cod;
+                            detectadoPorIp = true;
+                        }
+                    }
+                } catch (_) {
+                    // Fallback seguro: mantiene 'VE'
+                }
+            }
+
+            paisPorDefectoCliente = codigoDetectado || 'VE';
+            selPais.value = paisPorDefectoCliente;
+            actualizarIndicadorPais(paisPorDefectoCliente, detectadoPorIp);
         }
 
         function activarGeolocalizacionCliente() {
@@ -735,11 +936,18 @@
 
         function limpiarFiltrosBusqueda() {
             document.getElementById('buscador-q').value = '';
-            document.getElementById('buscador-pais').value = 'TODOS';
+            document.getElementById('buscador-pais').value = paisPorDefectoCliente;
             document.getElementById('buscador-categoria').value = '';
             document.getElementById('buscador-orden').value = 'vip';
+            soloVipActivo = false;
+            const btnVip = document.getElementById('btn-filtro-vip');
+            if (btnVip) {
+                btnVip.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold transition';
+            }
             latCliente = null;
             lonCliente = null;
+            try { localStorage.removeItem(STORAGE_KEY_ULTIMA_BUSQUEDA); } catch (_) {}
+            actualizarIndicadorPais(paisPorDefectoCliente, false);
             const btnTxt = document.getElementById('txt-cerca-de-mi');
             if (btnTxt) btnTxt.innerText = 'Usar mi ubicación (Cerca de mí)';
             ejecutarBusquedaSalones(1);
@@ -751,7 +959,7 @@
             const cat = document.getElementById('buscador-categoria').value;
             const btnLimpiar = document.getElementById('btn-limpiar-filtros');
             if (!btnLimpiar) return;
-            if (q || pais !== 'TODOS' || cat || latCliente !== null) {
+            if (q || pais !== paisPorDefectoCliente || cat || soloVipActivo || latCliente !== null) {
                 btnLimpiar.classList.remove('hidden');
             } else {
                 btnLimpiar.classList.add('hidden');
@@ -785,28 +993,95 @@
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.onclick = () => seleccionarCategoriaChip(cat.id);
-                    btn.className = 'shrink-0 px-3.5 py-1.5 rounded-full bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 text-xs font-bold transition';
+                    btn.className = 'shrink-0 px-3.5 py-1.5 rounded-full bg-slate-50 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 text-xs font-bold transition';
                     btn.textContent = `${cat.icono || ''} ${cat.nombre}`;
                     chips.appendChild(btn);
                 }
             });
         }
 
-        async function ejecutarBusquedaSalones(pagina = 1) {
+        function renderizarEstrellasHtml(item) {
+            const rawProm =
+                item.promedio_calificacion ??
+                item.calificacion_promedio ??
+                item.calificacion ??
+                item.rating ??
+                0;
+            const rawTotal =
+                item.total_resenas ??
+                item.resenas_count ??
+                item.num_resenas ??
+                item.reviews_count ??
+                0;
+
+            const promedio = Number(rawProm || 0);
+            const totalResenas = Number(rawTotal || 0);
+
+            if (totalResenas <= 0 || promedio <= 0) {
+                const bg = item.es_vip
+                    ? 'bg-amber-400/15 text-amber-200 border border-amber-400/30'
+                    : 'bg-slate-100 text-slate-600 border border-slate-200';
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${bg}">★ Nuevo</span>`;
+            }
+
+            const etiqueta = totalResenas === 1 ? '1 reseña' : `${totalResenas} reseñas`;
+            const pillClass = item.es_vip
+                ? 'bg-amber-400/20 text-amber-200 border border-amber-300/40'
+                : 'bg-amber-50 text-amber-800 border border-amber-200';
+
+            return `
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black ${pillClass}" title="${promedio.toFixed(1)} de 5">
+                    <span class="text-amber-400">★</span>
+                    <span>${promedio.toFixed(1)}</span>
+                    <span class="opacity-80 font-bold">(${escapeHtml(etiqueta)})</span>
+                </span>
+            `;
+        }
+
+        function renderizarBotonesPaginacion(paginaActual, totalPaginas) {
+            const contenedorNums = document.getElementById('numeros-paginacion-salones');
+            if (!contenedorNums) return;
+            contenedorNums.innerHTML = '';
+
+            for (let p = 1; p <= totalPaginas; p++) {
+                const esActiva = p === paginaActual;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = String(p);
+                btn.onclick = () => {
+                    if (p === paginaSalonesActual) return;
+                    paginaSalonesActual = p;
+                    ejecutarBusquedaSalones(p);
+                    document.getElementById('explorar')?.scrollIntoView({ behavior: 'smooth' });
+                };
+                btn.className = esActiva
+                    ? 'w-9 h-9 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 text-white text-xs font-extrabold shadow-sm transition'
+                    : 'w-9 h-9 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 text-xs font-bold transition';
+                contenedorNums.appendChild(btn);
+            }
+        }
+
+async function ejecutarBusquedaSalones(pagina = 1) {
             paginaSalonesActual = pagina;
             actualizarVisibilidadLimpiar();
 
-            const q = document.getElementById('buscador-q')?.value.trim() || '';
-            const pais = document.getElementById('buscador-pais')?.value || 'TODOS';
+            const qRaw = document.getElementById('buscador-q')?.value.trim() || '';
+            const q = normalizarTerminoBusqueda(qRaw);
+            const pais = document.getElementById('buscador-pais')?.value || paisPorDefectoCliente;
             const cat = document.getElementById('buscador-categoria')?.value || '';
             const orden = document.getElementById('buscador-orden')?.value || 'vip';
+
+            try {
+                if (qRaw) localStorage.setItem(STORAGE_KEY_ULTIMA_BUSQUEDA, qRaw);
+                else localStorage.removeItem(STORAGE_KEY_ULTIMA_BUSQUEDA);
+            } catch (_) {}
 
             const params = new URLSearchParams({
                 q,
                 pais,
                 orden,
                 pagina: String(paginaSalonesActual),
-                limite: '12'
+                limite: String(LIMITE_SALONES_POR_PAGINA)
             });
             if (cat) params.set('categoria_id', cat);
             if (latCliente !== null && lonCliente !== null) {
@@ -816,6 +1091,7 @@
 
             const grid = document.getElementById('grid-resultados-salones');
             const resumen = document.getElementById('resumen-resultados-busqueda');
+            const bannerOtros = document.getElementById('banner-otros-paises');
 
             try {
                 const resp = await fetch(`/api/explorar-salones?${params.toString()}`);
@@ -825,12 +1101,29 @@
                 renderizarCategoriasUI(data.categorias || []);
 
                 totalPaginasSalones = data.total_paginas || 1;
-                const items = Array.isArray(data.items) ? data.items : [];
+                let items = Array.isArray(data.items) ? data.items : [];
+                if (soloVipActivo) {
+                    items = items.filter(it => Boolean(it.es_vip));
+                }
+                items = items.slice(0, LIMITE_SALONES_POR_PAGINA);
+
+                const totalMostrar = soloVipActivo ? items.length : (data.total || items.length);
 
                 if (resumen) {
-                    resumen.textContent = data.total === 1
-                        ? '1 establecimiento encontrado'
-                        : `${data.total || 0} establecimientos disponibles`;
+                    const etiquetaPais = pais !== 'TODOS' ? ` en ${PAISES_ETIQUETA[pais] || pais}` : '';
+                    const sufijoVip = soloVipActivo ? ' (VIP)' : '';
+                    resumen.textContent = totalMostrar === 1
+                        ? `1 establecimiento disponible${etiquetaPais}${sufijoVip}`
+                        : `${totalMostrar} establecimientos disponibles${etiquetaPais}${sufijoVip}`;
+                }
+
+                // Fallback inteligente: muestra banner si el país activo tiene pocos locales
+                if (bannerOtros) {
+                    if (pais !== 'TODOS' && totalMostrar <= 2) {
+                        bannerOtros.classList.remove('hidden');
+                    } else {
+                        bannerOtros.classList.add('hidden');
+                    }
                 }
 
                 if (!grid) return;
@@ -838,13 +1131,18 @@
 
                 if (items.length === 0) {
                     grid.innerHTML = `
-                        <div class="col-span-full text-center py-14 px-6 bg-slate-50 rounded-3xl border border-dashed border-slate-300">
+                        <div class="col-span-full text-center py-14 px-6 bg-white rounded-3xl border border-dashed border-slate-300">
                             <p class="text-3xl mb-2">🔍</p>
                             <h3 class="text-base font-extrabold text-slate-900">No encontramos salones con esos filtros</h3>
                             <p class="text-xs sm:text-sm text-slate-500 mt-1">Prueba cambiando de país, borrando el texto o seleccionando otra especialidad.</p>
-                            <button type="button" onclick="limpiarFiltrosBusqueda()" class="mt-4 px-5 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold">
-                                Ver todos los negocios
-                            </button>
+                            <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+                                <button type="button" onclick="limpiarFiltrosBusqueda()" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold">
+                                    Ver negocios de mi país
+                                </button>
+                                <button type="button" onclick="verTodosLosPaises()" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">
+                                    Explorar otros países
+                                </button>
+                            </div>
                         </div>
                     `;
                 } else {
@@ -856,6 +1154,7 @@
                         const sim = escapeHtml(item.simbolo_moneda || '$');
                         const desde = Number(item.precio_desde || 0).toFixed(2);
                         const inicial = escapeHtml((item.nombre_negocio || 'B').charAt(0).toUpperCase());
+                        const estrellasHtml = renderizarEstrellasHtml(item);
 
                         const badgePlan = item.es_vip
                             ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">👑 VIP Destacado</span>'
@@ -867,7 +1166,7 @@
                             ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-extrabold">📍 A ${Number(item.distancia_km).toFixed(1)} km</span>`
                             : '';
 
-                        const catsHtml = (item.categorias || []).map(c =>
+                        const catsHtml = (item.categorias || []).slice(0, 2).map(c =>
                             `<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold">${escapeHtml(c.icono || '')} ${escapeHtml(c.nombre)}</span>`
                         ).join('');
 
@@ -893,20 +1192,19 @@
                         card.innerHTML = `
                             <div class="${innerBgClass}">
                                 <div>
-                                    <div class="flex items-start justify-between gap-3">
-                                        <div class="flex items-center gap-3.5 min-w-0">
-                                            ${avatarHtml}
-                                            <div class="min-w-0">
-                                                <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                                                    ${badgePlan}
-                                                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-200/20 ${subTextClass}">${paisBadge}</span>
-                                                </div>
-                                                <h3 class="text-lg font-extrabold ${titleClass} truncate">${nombre}</h3>
+                                    <div class="flex items-start gap-3.5">
+                                        ${avatarHtml}
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                                ${badgePlan}
+                                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-200/20 ${subTextClass}">${paisBadge}</span>
                                             </div>
+                                            <h3 class="text-lg font-extrabold ${titleClass} leading-snug">${nombre}</h3>
+                                            <div class="mt-1.5">${estrellasHtml}</div>
                                         </div>
                                     </div>
 
-                                    <p class="text-xs ${subTextClass} mt-3 line-clamp-1">📍 ${direccion}</p>
+                                    <p class="text-xs ${subTextClass} mt-3 leading-relaxed">📍 ${direccion}</p>
                                     <div class="flex flex-wrap items-center gap-1.5 mt-3">
                                         ${distanciaHtml}
                                         ${catsHtml}
@@ -932,11 +1230,12 @@
                     });
                 }
 
-                // Paginación
+                // Paginación estilizada
                 const pagWrap = document.getElementById('paginacion-salones');
                 if (pagWrap) {
-                    if (totalPaginasSalones > 1) {
+                    if (totalPaginasSalones > 1 && !soloVipActivo) {
                         pagWrap.classList.remove('hidden');
+                        renderizarBotonesPaginacion(paginaSalonesActual, totalPaginasSalones);
                         document.getElementById('info-paginacion-salones').textContent = `Página ${paginaSalonesActual} de ${totalPaginasSalones}`;
                         document.getElementById('btn-salones-prev').disabled = paginaSalonesActual <= 1;
                         document.getElementById('btn-salones-next').disabled = paginaSalonesActual >= totalPaginasSalones;
@@ -957,10 +1256,18 @@
         }
 
         // Eventos en vivo al escribir o filtrar
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             const inputQ = document.getElementById('buscador-q');
             const selPais = document.getElementById('buscador-pais');
             const selCat = document.getElementById('buscador-categoria');
+
+            // Restaurar última búsqueda si existe
+            try {
+                const ultimaQ = localStorage.getItem(STORAGE_KEY_ULTIMA_BUSQUEDA);
+                if (ultimaQ && inputQ && !inputQ.value) {
+                    inputQ.value = ultimaQ;
+                }
+            } catch (_) {}
 
             if (inputQ) {
                 inputQ.addEventListener('input', () => {
@@ -968,7 +1275,14 @@
                     debounceTimer = setTimeout(() => ejecutarBusquedaSalones(1), 350);
                 });
             }
-            if (selPais) selPais.addEventListener('change', () => ejecutarBusquedaSalones(1));
+            if (selPais) {
+                selPais.addEventListener('change', () => {
+                    try { localStorage.setItem(STORAGE_KEY_PAIS, selPais.value); } catch (_) {}
+                    paisPorDefectoCliente = selPais.value;
+                    actualizarIndicadorPais(selPais.value, false);
+                    ejecutarBusquedaSalones(1);
+                });
+            }
             if (selCat) selCat.addEventListener('change', () => ejecutarBusquedaSalones(1));
 
             // Animaciones suaves al hacer scroll
@@ -983,7 +1297,8 @@
 
             document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-            // Carga inicial del directorio
+            // Detecta el país del cliente y carga el directorio filtrado
+            await detectarPaisClienteInicial();
             ejecutarBusquedaSalones(1);
         });
     </script>
